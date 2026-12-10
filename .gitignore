@@ -1,0 +1,8 @@
+BUILD_PHASES.md
+CLAUDE.md
+PROJECT_PLAN.md
+
+# Python
+.venv/
+__pycache__/
+*.pyc
