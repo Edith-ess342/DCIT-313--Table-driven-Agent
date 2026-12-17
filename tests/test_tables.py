@@ -77,6 +77,13 @@ class TestGeneratedTables(unittest.TestCase):
                 with self.subTest(state=state):
                     self.assertEqual(action, "POWER_HOME_FROM_BATTERY")
 
+    def test_saved_json_files_are_up_to_date(self):
+        # Catches changing HomeConfig or the rules without re-running generate-tables.
+        for name, table in self.tables.items():
+            with self.subTest(table=name):
+                saved = tg.load_table(Path(__file__).parent.parent / "tables" / f"{name}.json")
+                self.assertEqual(saved, table, "run: python main.py generate-tables")
+
     def test_search_is_deterministic(self):
         self.assertEqual(self.tables["offline_search"], tg.offline_search_table(depth=3))
 
@@ -116,9 +123,21 @@ class TestRules(unittest.TestCase):
             "SELL_TO_GRID",
         )
 
-    def test_use_battery_at_peak(self):
+    def test_use_battery_at_peak_only_when_full(self):
         self.assertEqual(
-            tg.choose_action_by_rules(("HALF", "NONE", "HIGH", "PEAK", "ON")),
+            tg.choose_action_by_rules(("FULL", "NONE", "HIGH", "PEAK", "ON")),
+            "POWER_HOME_FROM_BATTERY",
+        )
+        # Below FULL the charge is kept as a reserve for an outage.
+        self.assertEqual(
+            tg.choose_action_by_rules(("HIGH", "NONE", "HIGH", "PEAK", "ON")), "BUY_FROM_GRID"
+        )
+
+    def test_peak_threshold_comes_from_config(self):
+        self.assertEqual(
+            tg.choose_action_by_rules(
+                ("HALF", "NONE", "HIGH", "PEAK", "ON"), HomeConfig(peak_use_min_level=Battery.HALF)
+            ),
             "POWER_HOME_FROM_BATTERY",
         )
 
@@ -140,7 +159,8 @@ class TestRules(unittest.TestCase):
 
     def test_surplus_depends_on_config(self):
         state = ("HALF", "STRONG", "MEDIUM", "OFF_PEAK", "ON")
-        self.assertFalse(tg.has_solar_surplus(state, HomeConfig()))  # 2 units vs 2 units
+        weak_sun = HomeConfig(solar_units={Solar.NONE: 0, Solar.WEAK: 1, Solar.STRONG: 2})
+        self.assertFalse(tg.has_solar_surplus(state, weak_sun))  # 2 units vs 2 units
         self.assertTrue(tg.has_solar_surplus(state, sunny_config()))  # 3 units vs 2 units
 
 

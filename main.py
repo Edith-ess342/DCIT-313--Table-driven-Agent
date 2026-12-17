@@ -3,7 +3,7 @@ main.py - command-line entry point that wires the project's parts together.
 
 Subcommands:
     generate-tables  build the three lookup tables (the agent program) and save them to tables/
-    demo             run one episode and print an hour-by-hour trace        (Phase 3)
+    demo             run one episode and print an hour-by-hour trace
     experiments      run all evaluation experiments                         (Phase 4)
     gui              open the Tkinter dashboard                             (Phase 5)
     build-report     convert REPORT.md to report.pdf                        (Phase 6)
@@ -18,8 +18,15 @@ import sys
 from pathlib import Path
 
 import table_generator as tg
+from agent import TableDrivenAgent
+from home_env import HOURS_PER_DAY, Battery, HomeEnergyEnvironment
+from simulation import run_episode
 
 TABLES_DIR = Path("tables")
+
+# Tables an agent can drive the full world with. The manual table is left out because its keys
+# describe the mini world (battery, grid) and would never match a 5-sensor percept.
+PLAYABLE_TABLES = ("rule_based", "offline_search")
 
 
 def cmd_generate_tables(args: argparse.Namespace) -> int:
@@ -45,6 +52,30 @@ def cmd_generate_tables(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_demo(args: argparse.Namespace) -> int:
+    """Run one episode with a saved table; print an hour-by-hour trace and a final summary."""
+    path = TABLES_DIR / f"{args.table}.json"
+    if not path.exists():
+        print(f"{path.as_posix()} not found. Run: python main.py generate-tables")
+        return 1
+
+    env = HomeEnergyEnvironment(start_hour=args.start_hour, start_battery=args.start_battery)
+    agent = TableDrivenAgent(tg.load_table(path))
+    print(f"Table: {args.table} ({len(agent.lookup_table)} rows)\n")
+    result = run_episode(env, agent, verbose=True)
+
+    print("\n--- Summary ---")
+    print(f"money saved       {result['money_saved']:.1f}")
+    print(f"net grid cost     {result['grid_cost']:.1f}")
+    print(f"blackout hours    {result['blackout_hours']} ({result['unserved_units']} units unserved)")
+    print(f"self-sufficiency  {result['self_sufficiency_percent']:.1f}%")
+    print(f"battery wear      {result['wear']:.1f}")
+    print(f"score             {result['score']:.1f}")
+    print(f"table misses      {result['table_misses']}")
+    print("actions           " + ", ".join(f"{a} x{n}" for a, n in result["action_counts"].items()))
+    return 0
+
+
 def cmd_not_ready(phase: int) -> int:
     """Placeholder for subcommands that later phases implement."""
     print(f"This command is implemented in Phase {phase}.")
@@ -60,7 +91,13 @@ def build_parser() -> argparse.ArgumentParser:
     gen.add_argument("--depth", type=int, default=3, help="offline search look-ahead in hours (default 3)")
     gen.set_defaults(func=cmd_generate_tables)
 
-    for name, phase in (("demo", 3), ("experiments", 4), ("gui", 5), ("build-report", 6)):
+    demo = sub.add_parser("demo", help="run one 48-hour episode and print every hour")
+    demo.add_argument("--table", choices=PLAYABLE_TABLES, default="rule_based")
+    demo.add_argument("--start-hour", type=int, choices=range(HOURS_PER_DAY), default=0, metavar="0-23")
+    demo.add_argument("--start-battery", choices=[level.name for level in Battery], default="HALF")
+    demo.set_defaults(func=cmd_demo)
+
+    for name, phase in (("experiments", 4), ("gui", 5), ("build-report", 6)):
         stub = sub.add_parser(name, help=f"(Phase {phase})")
         stub.set_defaults(func=lambda _args, p=phase: cmd_not_ready(p))
     return parser

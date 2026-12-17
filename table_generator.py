@@ -129,12 +129,16 @@ def choose_action_by_rules(state: State, config: Optional[HomeConfig] = None) ->
         1. OUTAGE                          -> POWER_HOME_FROM_BATTERY  (avoid blackouts first)
         2. solar surplus, battery not FULL -> CHARGE_FROM_SOLAR        (store free energy)
         3. FULL, solar surplus, PEAK       -> SELL_TO_GRID             (earn while price is high)
-        4. PEAK, battery >= HALF           -> POWER_HOME_FROM_BATTERY  (avoid expensive grid power)
+        4. PEAK, battery FULL              -> POWER_HOME_FROM_BATTERY  (avoid expensive grid power)
         5. OFF_PEAK, battery <= LOW        -> CHARGE_FROM_GRID         (refill while it's cheap)
         6. otherwise                       -> BUY_FROM_GRID
 
     Note: PROJECT_PLAN.md lists the SELL rule after the PEAK rule. In that order it can never
-    fire (FULL is always >= HALF, so the PEAK rule matches first), so it is checked first here.
+    fire (the PEAK rule also matches a FULL battery), so it is checked first here.
+
+    The battery levels in rules 4 and 5 are HomeConfig settings. Rule 4 waits for FULL, not HALF
+    as in the plan, to keep a reserve: the table cannot see an outage coming, so the only
+    protection it can offer is to avoid draining the battery early in the evening.
 
     Args:
         state: (battery, solar, demand, tariff, grid) names.
@@ -154,9 +158,9 @@ def choose_action_by_rules(state: State, config: Optional[HomeConfig] = None) ->
         return "CHARGE_FROM_SOLAR"
     if battery == Battery.FULL and surplus and tariff == "PEAK":
         return "SELL_TO_GRID"
-    if tariff == "PEAK" and battery >= Battery.HALF:
+    if tariff == "PEAK" and battery >= config.peak_use_min_level:
         return "POWER_HOME_FROM_BATTERY"
-    if tariff == "OFF_PEAK" and battery <= Battery.LOW:
+    if tariff == "OFF_PEAK" and battery <= config.cheap_charge_max_level:
         return "CHARGE_FROM_GRID"
     return "BUY_FROM_GRID"
 

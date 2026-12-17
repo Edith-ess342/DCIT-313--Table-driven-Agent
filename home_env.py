@@ -123,7 +123,17 @@ class HomeConfig:
     """Every tunable number of the simulated home, in one place.
 
     Changing the world (prices, profiles, battery size, outage schedule...) means changing a
-    HomeConfig, never editing the simulator code. Defaults follow PROJECT_PLAN.md section 1.
+    HomeConfig, never editing the simulator code. Defaults follow PROJECT_PLAN.md section 1,
+    except for the values tuned in Phase 3 because the plan's own numbers made the task impossible:
+
+    * STRONG sun gives 3 units (plan: 2). Daytime demand is 2 units, so with 2 units of sun there
+      was never a surplus and CHARGE_FROM_SOLAR could never charge anything.
+    * A battery level is worth 2 units (plan: 1) and the battery can deliver 3 units/hour
+      (plan: 2). The 19:00-21:00 outage needs 3 + 3 = 6 units; the plan's battery held 4 and gave
+      2 per hour, so a blackout was certain whatever the agent did. Charging and selling still
+      move one battery LEVEL per hour as planned, which is now 2 units.
+    * At peak price the rules use the battery only when it is FULL (plan: HALF or more).
+      Otherwise they empty it at 17:00-18:00, just before the evening outage.
 
     Energy is measured in abstract integer "units" (think kWh). Integers keep the arithmetic
     exact, which matters because a test checks the energy balance with ``==``.
@@ -159,18 +169,22 @@ class HomeConfig:
 
     # --- What each sensor level means in energy units per hour ------------------------------
     solar_units: dict[Solar, int] = field(
-        default_factory=lambda: {Solar.NONE: 0, Solar.WEAK: 1, Solar.STRONG: 2}
+        default_factory=lambda: {Solar.NONE: 0, Solar.WEAK: 1, Solar.STRONG: 3}
     )
     demand_units: dict[Demand, int] = field(
         default_factory=lambda: {Demand.LOW: 1, Demand.MEDIUM: 2, Demand.HIGH: 3}
     )
 
     # --- Battery ----------------------------------------------------------------------------
-    units_per_battery_level: int = 1  # EMPTY..FULL = 0..4 units with the default of 1
-    max_solar_charge_per_hour: int = 1  # CHARGE_FROM_SOLAR adds at most this many units
-    grid_charge_per_hour: int = 1  # CHARGE_FROM_GRID adds this many units
-    max_discharge_per_hour: int = 2  # POWER_HOME_FROM_BATTERY gives at most this many units
-    battery_sell_per_hour: int = 1  # SELL_TO_GRID exports this many battery units
+    units_per_battery_level: int = 2  # FULL (level 4) = 8 units
+    max_solar_charge_per_hour: int = 2  # CHARGE_FROM_SOLAR adds at most this many units
+    grid_charge_per_hour: int = 2  # CHARGE_FROM_GRID adds at most this many units
+    max_discharge_per_hour: int = 3  # POWER_HOME_FROM_BATTERY gives at most this many units
+    battery_sell_per_hour: int = 2  # SELL_TO_GRID exports at most this many battery units
+
+    # --- Thresholds used by the rule-based table generator ----------------------------------
+    peak_use_min_level: Battery = Battery.FULL  # at PEAK, use the battery from this level up
+    cheap_charge_max_level: Battery = Battery.LOW  # at OFF_PEAK, refill at this level or below
 
     # --- Money ------------------------------------------------------------------------------
     prices: dict[Tariff, float] = field(
@@ -609,19 +623,13 @@ class HomeEnergyEnvironment:
     def render_text(self) -> str:
         """One-line human-readable summary of the current hour, for traces and demos.
 
-        Shows the TRUE world (not the possibly faulty percept), the last action taken and
-        running totals.
+        Shows the TRUE world (not the possibly faulty percept) and the totals so far.
         """
         perf = self.performance()
-        last = self.history[-1] if self.history else None
-        last_part = f"last={last.action}" if last else "last=-"
-        if last is not None and last.blackout:
-            last_part += " BLACKOUT"
         return (
             f"Day {self.day + 1} {self.hour_of_day:02d}:00 | "
             f"battery {self.battery_level.name:<5} ({self.battery_units}u) | "
             f"solar {self.solar.name:<6} | demand {self.demand.name:<6} | "
             f"tariff {self.tariff.name:<8} | grid {self.grid.name:<6} | "
-            f"{last_part} | saved {perf['money_saved']:.1f} | "
-            f"blackout h {perf['blackout_hours']} | score {perf['score']:.1f}"
+            f"saved {perf['money_saved']:5.1f} | score {perf['score']:6.1f}"
         )

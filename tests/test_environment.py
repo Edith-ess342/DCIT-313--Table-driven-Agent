@@ -34,8 +34,19 @@ NO_OUTAGES: tuple = ()
 
 
 def flat_config(solar: Solar, demand: Demand, tariff: Tariff = Tariff.OFF_PEAK) -> HomeConfig:
-    """Build a HomeConfig whose solar, demand and tariff are constant all day."""
+    """Build a HomeConfig whose solar, demand and tariff are constant all day.
+
+    The energy units are pinned to small round numbers here, so these tests check the simulator's
+    logic and keep working when the default HomeConfig is tuned.
+    """
     return HomeConfig(
+        solar_units={Solar.NONE: 0, Solar.WEAK: 1, Solar.STRONG: 2},
+        demand_units={Demand.LOW: 1, Demand.MEDIUM: 2, Demand.HIGH: 3},
+        units_per_battery_level=1,
+        max_solar_charge_per_hour=1,
+        grid_charge_per_hour=1,
+        max_discharge_per_hour=2,
+        battery_sell_per_hour=1,
         solar_profile=build_profile([(0, 24, solar)]),
         demand_profile=build_profile([(0, 24, demand)]),
         tariff_profile=build_profile([(0, 24, tariff)]),
@@ -80,7 +91,7 @@ def assert_balanced(test: unittest.TestCase, r: HourRecord, capacity: int) -> No
 
 
 class TestActionsNormalHours(unittest.TestCase):
-    """Each action with the grid ON. Default config: STRONG=2 units, LOW=1, HIGH=3, HALF=2 units."""
+    """Each action with the grid ON. Pinned units: STRONG=2 units, LOW=1, HIGH=3, HALF=2 units."""
 
     def test_charge_from_solar_stores_surplus(self):
         r = one_hour("CHARGE_FROM_SOLAR", Solar.STRONG, Demand.LOW)  # surplus 1
@@ -236,7 +247,7 @@ class TestEnergyBalance(unittest.TestCase):
                         assert_balanced(self, record, capacity)
 
     def test_balance_holds_for_every_action_in_every_flat_world(self):
-        capacity = HomeConfig().battery_capacity_units
+        capacity = flat_config(Solar.NONE, Demand.LOW).battery_capacity_units
         for action in ACTIONS:
             for solar in Solar:
                 for demand in Demand:
@@ -433,7 +444,30 @@ class TestValidationAndPercept(unittest.TestCase):
         env.execute("IDLE")
         text = env.render_text()
         self.assertIn("Day 1 01:00", text)
-        self.assertIn("last=IDLE", text)
+        self.assertIn("battery HALF", text)
+
+
+class TestTunedDefaults(unittest.TestCase):
+    """The default world must be solvable (the plan's original numbers were not)."""
+
+    def test_solar_surplus_occurs_during_the_day(self):
+        cfg = HomeConfig()
+        surplus_hours = [
+            hour
+            for hour in range(24)
+            if cfg.solar_units[cfg.solar_profile[hour]] > cfg.demand_units[cfg.demand_profile[hour]]
+        ]
+        self.assertTrue(surplus_hours)
+
+    def test_full_battery_can_survive_every_scheduled_outage(self):
+        cfg = HomeConfig()
+        for day, start, end in cfg.outage_schedule:
+            with self.subTest(day=day, start=start):
+                env = HomeEnergyEnvironment(
+                    cfg, start_hour=start, start_battery="FULL", outage_schedule=((0, start, end),)
+                )
+                for _ in range(end - start):
+                    self.assertFalse(env.execute("POWER_HOME_FROM_BATTERY").blackout)
 
 
 if __name__ == "__main__":
