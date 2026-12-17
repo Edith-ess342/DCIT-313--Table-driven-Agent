@@ -1,0 +1,5 @@
+agent,sensor,episodes,money_saved,blackout_hours,score
+rule_based,full,120,43.7,0.283,11.192
+rule_based,stuck_grid_sensor,120,48.833,3.692,-306.902
+offline_search,full,120,55.758,3.617,-285.042
+offline_search,stuck_grid_sensor,120,55.758,3.617,-285.042

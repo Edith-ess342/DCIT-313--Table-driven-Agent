@@ -8,11 +8,13 @@ It does NO reasoning at run time; all the thinking was done when table_generator
     environment --percept--> perceive() -> decide_action() -> execute_action() --action--> environment
 
 The module also contains three simple baselines with the same interface, so the experiments can
-answer the question "is the table any better than doing something trivial?".
+answer the question "is the table any better than doing something trivial?",
+and a forecast-aware planner that shows what a table cannot do.
 """
 
 from __future__ import annotations
 
+import copy
 import random
 from typing import Mapping, Optional, Sequence
 
@@ -149,3 +151,59 @@ class RandomAgent(TableDrivenAgent):
     def decide_action(self) -> str:
         """Return a uniformly random action."""
         return self._rng.choice(ACTIONS)
+
+
+# ---------------------------------------------------------------------------------------------
+# A non-table agent, to show what the table is missing.
+# ---------------------------------------------------------------------------------------------
+
+
+class ForecastPlanningAgent(TableDrivenAgent):
+    """Model-based agent that knows the daily profiles and the outage schedule in advance.
+
+    When it is connected to an environment it computes the best action for every hour with
+    dynamic programming, then simply follows that plan. It has information a 180-row table cannot
+    hold (the clock and the forecast), so it is an upper bound on what any agent could score.
+    It is only valid in a deterministic world: the plan does not react to surprises.
+    """
+
+    def __init__(self) -> None:
+        super().__init__({})
+        self._plan: list[str] = []
+        self._next_step = 0
+
+    def connect(self, environment: HomeEnergyEnvironment) -> None:
+        """Attach to a freshly reset environment and plan the whole episode."""
+        super().connect(environment)
+        self._plan = self._best_plan(environment)
+        self._next_step = 0
+
+    def decide_action(self) -> str:
+        """Return the planned action for this hour."""
+        action = self._plan[self._next_step]
+        self._next_step += 1
+        return action
+
+    @staticmethod
+    def _best_plan(environment: HomeEnergyEnvironment) -> list[str]:
+        """Find the highest-scoring action sequence for the rest of the episode.
+
+        Only the stored energy depends on past actions. So for each hour it is enough to remember
+        the best way of reaching each battery charge, instead of trying all 6^48 sequences.
+        """
+        # battery units -> (score so far, plan so far, simulated world in that situation)
+        best = {environment.battery_units: (0.0, [], environment)}
+        for _ in range(environment.config.episode_hours - environment.step_count):
+            following: dict[int, tuple[float, list[str], HomeEnergyEnvironment]] = {}
+            for score, plan, world in best.values():
+                for action in ACTIONS:
+                    # Try the action on a copy, so the real environment is never changed.
+                    trial = copy.copy(world)
+                    trial.history = []  # performance() then reports this one hour only
+                    trial.execute(action)
+                    total = score + trial.performance()["score"]
+                    known = following.get(trial.battery_units)
+                    if known is None or total > known[0]:
+                        following[trial.battery_units] = (total, plan + [action], trial)
+            best = following
+        return max(best.values(), key=lambda entry: entry[0])[1]

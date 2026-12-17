@@ -1,0 +1,426 @@
+{
+  "valid_states_per_table": {
+    "rule_based": 180,
+    "offline_search": 180
+  },
+  "e1_mean_by_agent": [
+    {
+      "agent": "rule_based",
+      "episodes": 120,
+      "money_saved": 43.7,
+      "blackout_hours": 0.283,
+      "score": 11.192
+    },
+    {
+      "agent": "offline_search",
+      "episodes": 120,
+      "money_saved": 55.758,
+      "blackout_hours": 3.617,
+      "score": -285.042
+    },
+    {
+      "agent": "grid_only",
+      "episodes": 120,
+      "money_saved": 39.0,
+      "blackout_hours": 3.708,
+      "score": -317.25
+    },
+    {
+      "agent": "random",
+      "episodes": 120,
+      "money_saved": 43.2,
+      "blackout_hours": 3.317,
+      "score": -274.483
+    },
+    {
+      "agent": "idle",
+      "episodes": 120,
+      "money_saved": 39.0,
+      "blackout_hours": 3.708,
+      "score": -317.25
+    }
+  ],
+  "e1_starts_without_blackout": {
+    "rule_based": 93,
+    "offline_search": 0,
+    "grid_only": 0,
+    "random": 1,
+    "idle": 0
+  },
+  "e3_first_and_last": [
+    {
+      "agent": "rule_based",
+      "removed_percent": 0,
+      "episodes": 120,
+      "money_saved": 44.0,
+      "blackout_hours": 0.25,
+      "score": 16.492,
+      "table_misses": 0.0
+    },
+    {
+      "agent": "rule_based",
+      "removed_percent": 90,
+      "episodes": 120,
+      "money_saved": 39.0,
+      "blackout_hours": 3.425,
+      "score": -303.272,
+      "table_misses": 44.758
+    },
+    {
+      "agent": "offline_search",
+      "removed_percent": 0,
+      "episodes": 120,
+      "money_saved": 55.75,
+      "blackout_hours": 3.625,
+      "score": -288.8,
+      "table_misses": 0.0
+    },
+    {
+      "agent": "offline_search",
+      "removed_percent": 90,
+      "episodes": 120,
+      "money_saved": 41.8,
+      "blackout_hours": 3.492,
+      "score": -303.965,
+      "table_misses": 46.9
+    }
+  ],
+  "e4_unseen_value": [
+    {
+      "agent": "rule_based",
+      "case": "normal tariff",
+      "table_misses": 0,
+      "grid_cost": 84.0,
+      "money_saved": 45.0,
+      "blackout_hours": 0,
+      "score": 39.8
+    },
+    {
+      "agent": "rule_based",
+      "case": "super-peak price, sensor says PEAK",
+      "table_misses": 0,
+      "grid_cost": 138.0,
+      "money_saved": 63.0,
+      "blackout_hours": 0,
+      "score": 57.8
+    },
+    {
+      "agent": "rule_based",
+      "case": "super-peak price, sensor says SUPER_PEAK",
+      "table_misses": 10,
+      "grid_cost": 156.0,
+      "money_saved": 45.0,
+      "blackout_hours": 2,
+      "score": -256.6
+    },
+    {
+      "agent": "offline_search",
+      "case": "normal tariff",
+      "table_misses": 0,
+      "grid_cost": 74.0,
+      "money_saved": 55.0,
+      "blackout_hours": 4,
+      "score": -345.8
+    },
+    {
+      "agent": "offline_search",
+      "case": "super-peak price, sensor says PEAK",
+      "table_misses": 0,
+      "grid_cost": 140.0,
+      "money_saved": 61.0,
+      "blackout_hours": 4,
+      "score": -339.8
+    },
+    {
+      "agent": "offline_search",
+      "case": "super-peak price, sensor says SUPER_PEAK",
+      "table_misses": 10,
+      "grid_cost": 140.0,
+      "money_saved": 61.0,
+      "blackout_hours": 4,
+      "score": -339.8
+    }
+  ],
+  "e5_stuck_sensor": [
+    {
+      "agent": "rule_based",
+      "sensor": "full",
+      "episodes": 120,
+      "money_saved": 43.7,
+      "blackout_hours": 0.283,
+      "score": 11.192
+    },
+    {
+      "agent": "rule_based",
+      "sensor": "stuck_grid_sensor",
+      "episodes": 120,
+      "money_saved": 48.833,
+      "blackout_hours": 3.692,
+      "score": -306.902
+    },
+    {
+      "agent": "offline_search",
+      "sensor": "full",
+      "episodes": 120,
+      "money_saved": 55.758,
+      "blackout_hours": 3.617,
+      "score": -285.042
+    },
+    {
+      "agent": "offline_search",
+      "sensor": "stuck_grid_sensor",
+      "episodes": 120,
+      "money_saved": 55.758,
+      "blackout_hours": 3.617,
+      "score": -285.042
+    }
+  ],
+  "e6_randomness": [
+    {
+      "source": "cloud_prob",
+      "agent": "rule_based",
+      "probability": 0.0,
+      "episodes": 100,
+      "money_saved": 45.0,
+      "blackout_hours": 0.0,
+      "score": 39.8
+    },
+    {
+      "source": "cloud_prob",
+      "agent": "rule_based",
+      "probability": 0.1,
+      "episodes": 100,
+      "money_saved": 42.49,
+      "blackout_hours": 0.12,
+      "score": 31.23
+    },
+    {
+      "source": "cloud_prob",
+      "agent": "rule_based",
+      "probability": 0.2,
+      "episodes": 100,
+      "money_saved": 38.28,
+      "blackout_hours": 0.23,
+      "score": 21.696
+    },
+    {
+      "source": "cloud_prob",
+      "agent": "rule_based",
+      "probability": 0.3,
+      "episodes": 100,
+      "money_saved": 34.93,
+      "blackout_hours": 0.26,
+      "score": 16.914
+    },
+    {
+      "source": "cloud_prob",
+      "agent": "rule_based",
+      "probability": 0.5,
+      "episodes": 100,
+      "money_saved": 25.02,
+      "blackout_hours": 0.23,
+      "score": 8.014
+    },
+    {
+      "source": "cloud_prob",
+      "agent": "offline_search",
+      "probability": 0.0,
+      "episodes": 100,
+      "money_saved": 55.0,
+      "blackout_hours": 4.0,
+      "score": -345.8
+    },
+    {
+      "source": "cloud_prob",
+      "agent": "offline_search",
+      "probability": 0.1,
+      "episodes": 100,
+      "money_saved": 50.61,
+      "blackout_hours": 4.0,
+      "score": -355.19
+    },
+    {
+      "source": "cloud_prob",
+      "agent": "offline_search",
+      "probability": 0.2,
+      "episodes": 100,
+      "money_saved": 46.53,
+      "blackout_hours": 4.0,
+      "score": -363.77
+    },
+    {
+      "source": "cloud_prob",
+      "agent": "offline_search",
+      "probability": 0.3,
+      "episodes": 100,
+      "money_saved": 42.94,
+      "blackout_hours": 4.0,
+      "score": -372.86
+    },
+    {
+      "source": "cloud_prob",
+      "agent": "offline_search",
+      "probability": 0.5,
+      "episodes": 100,
+      "money_saved": 35.46,
+      "blackout_hours": 4.0,
+      "score": -389.34
+    },
+    {
+      "source": "random_outage_prob",
+      "agent": "rule_based",
+      "probability": 0.0,
+      "episodes": 100,
+      "money_saved": 45.0,
+      "blackout_hours": 0.0,
+      "score": 39.8
+    },
+    {
+      "source": "random_outage_prob",
+      "agent": "rule_based",
+      "probability": 0.1,
+      "episodes": 100,
+      "money_saved": 35.17,
+      "blackout_hours": 0.37,
+      "score": -10.016
+    },
+    {
+      "source": "random_outage_prob",
+      "agent": "rule_based",
+      "probability": 0.2,
+      "episodes": 100,
+      "money_saved": 26.74,
+      "blackout_hours": 0.96,
+      "score": -68.78
+    },
+    {
+      "source": "random_outage_prob",
+      "agent": "rule_based",
+      "probability": 0.3,
+      "episodes": 100,
+      "money_saved": 18.3,
+      "blackout_hours": 1.84,
+      "score": -155.378
+    },
+    {
+      "source": "random_outage_prob",
+      "agent": "rule_based",
+      "probability": 0.5,
+      "episodes": 100,
+      "money_saved": 7.05,
+      "blackout_hours": 6.12,
+      "score": -539.932
+    },
+    {
+      "source": "random_outage_prob",
+      "agent": "offline_search",
+      "probability": 0.0,
+      "episodes": 100,
+      "money_saved": 55.0,
+      "blackout_hours": 4.0,
+      "score": -345.8
+    },
+    {
+      "source": "random_outage_prob",
+      "agent": "offline_search",
+      "probability": 0.1,
+      "episodes": 100,
+      "money_saved": 49.68,
+      "blackout_hours": 7.08,
+      "score": -580.12
+    },
+    {
+      "source": "random_outage_prob",
+      "agent": "offline_search",
+      "probability": 0.2,
+      "episodes": 100,
+      "money_saved": 44.62,
+      "blackout_hours": 9.99,
+      "score": -797.18
+    },
+    {
+      "source": "random_outage_prob",
+      "agent": "offline_search",
+      "probability": 0.3,
+      "episodes": 100,
+      "money_saved": 39.13,
+      "blackout_hours": 12.79,
+      "score": -1017.67
+    },
+    {
+      "source": "random_outage_prob",
+      "agent": "offline_search",
+      "probability": 0.5,
+      "episodes": 100,
+      "money_saved": 28.57,
+      "blackout_hours": 19.15,
+      "score": -1492.73
+    }
+  ],
+  "e7_houses": [
+    {
+      "houses": 1,
+      "table_rows": 180,
+      "joint_actions": 6,
+      "generation_seconds": 0.0093,
+      "json_bytes": 10074,
+      "source": "measured"
+    },
+    {
+      "houses": 2,
+      "table_rows": 32400,
+      "joint_actions": 36,
+      "generation_seconds": 0.0738,
+      "json_bytes": 3497040,
+      "source": "measured"
+    },
+    {
+      "houses": 3,
+      "table_rows": 5832000,
+      "joint_actions": 216,
+      "generation_seconds": 13.2888,
+      "json_bytes": 944200800,
+      "source": "extrapolated"
+    },
+    {
+      "houses": 4,
+      "table_rows": 1049760000,
+      "joint_actions": 1296,
+      "generation_seconds": 2391.9851,
+      "json_bytes": 226608192000,
+      "source": "extrapolated"
+    },
+    {
+      "houses": 5,
+      "table_rows": 188956800000,
+      "joint_actions": 7776,
+      "generation_seconds": 430557.3144,
+      "json_bytes": 50986843200000,
+      "source": "extrapolated"
+    }
+  ],
+  "e8_mean_by_agent": [
+    {
+      "agent": "rule_based",
+      "episodes": 120,
+      "money_saved": 43.7,
+      "blackout_hours": 0.283,
+      "score": 11.192
+    },
+    {
+      "agent": "offline_search",
+      "episodes": 120,
+      "money_saved": 55.758,
+      "blackout_hours": 3.617,
+      "score": -285.042
+    },
+    {
+      "agent": "planner",
+      "episodes": 120,
+      "money_saved": 69.917,
+      "blackout_hours": 0.092,
+      "score": 53.077
+    }
+  ],
+  "e8_planner_starts_without_blackout": 112
+}

@@ -1,0 +1,4 @@
+agent,episodes,money_saved,blackout_hours,score
+rule_based,120,43.7,0.283,11.192
+offline_search,120,55.758,3.617,-285.042
+planner,120,69.917,0.092,53.077

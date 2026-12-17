@@ -1,0 +1,6 @@
+houses,table_rows,joint_actions,generation_seconds,json_bytes,source
+1,180,6,0.0093,10074,measured
+2,32400,36,0.0738,3497040,measured
+3,5832000,216,13.2888,944200800,extrapolated
+4,1049760000,1296,2391.9851,226608192000,extrapolated
+5,188956800000,7776,430557.3144,50986843200000,extrapolated

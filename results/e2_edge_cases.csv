@@ -1,0 +1,10 @@
+scenario,agent,hours,money_saved,blackout_hours,score,actions
+EMPTY battery when outage starts,rule_based,2,0.0,2,-300.0,POWER_HOME_FROM_BATTERY > POWER_HOME_FROM_BATTERY
+EMPTY battery when outage starts,offline_search,2,0.0,2,-300.0,BUY_FROM_GRID > BUY_FROM_GRID
+EMPTY battery when outage starts,grid_only,2,0.0,2,-300.0,BUY_FROM_GRID > BUY_FROM_GRID
+FULL battery at sunny peak,rule_based,4,30.0,0,28.8,SELL_TO_GRID > CHARGE_FROM_SOLAR > CHARGE_FROM_SOLAR > SELL_TO_GRID
+FULL battery at sunny peak,offline_search,4,36.0,0,34.4,SELL_TO_GRID > SELL_TO_GRID > SELL_TO_GRID > SELL_TO_GRID
+FULL battery at sunny peak,grid_only,4,24.0,0,24.0,BUY_FROM_GRID > BUY_FROM_GRID > BUY_FROM_GRID > BUY_FROM_GRID
+"Night outage, no sun",rule_based,6,0.0,0,-0.8,BUY_FROM_GRID > BUY_FROM_GRID > POWER_HOME_FROM_BATTERY > POWER_HOME_FROM_BATTERY > POWER_HOME_FROM_BATTERY > POWER_HOME_FROM_BATTERY
+"Night outage, no sun",offline_search,6,4.0,4,-196.8,SELL_TO_GRID > SELL_TO_GRID > BUY_FROM_GRID > BUY_FROM_GRID > BUY_FROM_GRID > BUY_FROM_GRID
+"Night outage, no sun",grid_only,6,0.0,4,-200.0,BUY_FROM_GRID > BUY_FROM_GRID > BUY_FROM_GRID > BUY_FROM_GRID > BUY_FROM_GRID > BUY_FROM_GRID

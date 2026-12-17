@@ -191,6 +191,7 @@ class HomeConfig:
         default_factory=lambda: {Tariff.OFF_PEAK: 1.0, Tariff.PEAK: 3.0}
     )
     feed_in_price: float = 1.0  # paid per unit sold to the grid
+    super_peak_price: float = 6.0  # only used by experiment E4 (a tariff the table never saw)
     blackout_penalty: float = 50.0  # per unit of demand left unserved
     wear_cost_per_unit: float = 0.2  # per unit moved into OR out of the battery
 

@@ -4,7 +4,7 @@ main.py - command-line entry point that wires the project's parts together.
 Subcommands:
     generate-tables  build the three lookup tables (the agent program) and save them to tables/
     demo             run one episode and print an hour-by-hour trace
-    experiments      run all evaluation experiments                         (Phase 4)
+    experiments      run all evaluation experiments, write results/ and figures/
     gui              open the Tkinter dashboard                             (Phase 5)
     build-report     convert REPORT.md to report.pdf                        (Phase 6)
 
@@ -76,6 +76,19 @@ def cmd_demo(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_experiments(_args: argparse.Namespace) -> int:
+    """Run every experiment, write CSVs, figures and summary.json, print the headline numbers."""
+    # Imported here so the other commands do not pay for loading the experiments.
+    import experiments
+
+    try:
+        experiments.run_all()
+    except ImportError as error:
+        print(f"{error}\nInstall the requirements first: pip install -r requirements.txt")
+        return 1
+    return 0
+
+
 def cmd_not_ready(phase: int) -> int:
     """Placeholder for subcommands that later phases implement."""
     print(f"This command is implemented in Phase {phase}.")
@@ -97,7 +110,10 @@ def build_parser() -> argparse.ArgumentParser:
     demo.add_argument("--start-battery", choices=[level.name for level in Battery], default="HALF")
     demo.set_defaults(func=cmd_demo)
 
-    for name, phase in (("experiments", 4), ("gui", 5), ("build-report", 6)):
+    exp = sub.add_parser("experiments", help="run all experiments, write results/ and figures/")
+    exp.set_defaults(func=cmd_experiments)
+
+    for name, phase in (("gui", 5), ("build-report", 6)):
         stub = sub.add_parser(name, help=f"(Phase {phase})")
         stub.set_defaults(func=lambda _args, p=phase: cmd_not_ready(p))
     return parser
