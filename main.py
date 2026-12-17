@@ -6,7 +6,7 @@ Subcommands:
     demo             run one episode and print an hour-by-hour trace
     experiments      run all evaluation experiments, write results/ and figures/
     gui              open the Tkinter dashboard
-    build-report     convert REPORT.md to report.pdf                        (Phase 6)
+    build-report     fill the results into REPORT.md and print report.pdf
 
 Run from the project root, e.g.:  python main.py generate-tables
 """
@@ -105,10 +105,19 @@ def cmd_gui(_args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_not_ready(phase: int) -> int:
-    """Placeholder for subcommands that later phases implement."""
-    print(f"This command is implemented in Phase {phase}.")
-    return 1
+def cmd_build_report(_args: argparse.Namespace) -> int:
+    """Fill the results into the report template; write REPORT.md and report.pdf."""
+    import report_builder  # imported here because only this command needs the markdown package
+
+    try:
+        report_builder.build()
+    except ImportError as error:
+        print(f"{error}\nInstall the requirements first: pip install -r requirements.txt")
+        return 1
+    except RuntimeError as error:
+        print(error)
+        return 1
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -132,9 +141,8 @@ def build_parser() -> argparse.ArgumentParser:
     gui_parser = sub.add_parser("gui", help="open the dashboard window")
     gui_parser.set_defaults(func=cmd_gui)
 
-    for name, phase in (("build-report", 6),):
-        stub = sub.add_parser(name, help=f"(Phase {phase})")
-        stub.set_defaults(func=lambda _args, p=phase: cmd_not_ready(p))
+    report = sub.add_parser("build-report", help="create REPORT.md and report.pdf from the results")
+    report.set_defaults(func=cmd_build_report)
     return parser
 
 
