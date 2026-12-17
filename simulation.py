@@ -41,6 +41,25 @@ class TraceStep:
     record: HourRecord
 
 
+def step_episode(env: HomeEnergyEnvironment, agent: TableDrivenAgent) -> TraceStep:
+    """Play one hour: percept -> perceive -> decide_action -> execute_action.
+
+    This is the whole agent-environment cycle. run_episode() repeats it, and the GUI calls it
+    once per animation step, so both always behave identically.
+
+    Args:
+        env: the world.
+        agent: an agent already connected to that world.
+
+    Returns:
+        What the agent saw and what happened.
+    """
+    percept = env.percept()
+    agent.perceive(percept)
+    action = agent.decide_action()
+    return TraceStep(percept, agent.execute_action(action))
+
+
 def run_episode(
     env: HomeEnergyEnvironment,
     agent: TableDrivenAgent,
@@ -65,16 +84,14 @@ def run_episode(
     trace: list[TraceStep] = []
 
     while not env.done and (max_steps is None or len(trace) < max_steps):
-        percept = env.percept()
-        agent.perceive(percept)
-        action = agent.decide_action()
         # Describe the hour before acting, because executing moves the clock to the next hour.
         description = env.render_text() if verbose else ""
-        record = agent.execute_action(action)
-        trace.append(TraceStep(percept, record))
+        step = step_episode(env, agent)
+        trace.append(step)
         if verbose:
+            record = step.record
             warning = f"  *** BLACKOUT: {record.unserved} unserved ***" if record.blackout else ""
-            print(f"{description} -> {action}{warning}")
+            print(f"{description} -> {record.action}{warning}")
 
     performance = env.performance()
     result: dict[str, Any] = {name: performance[name] for name in RESULT_METRICS}

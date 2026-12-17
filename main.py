@@ -5,7 +5,7 @@ Subcommands:
     generate-tables  build the three lookup tables (the agent program) and save them to tables/
     demo             run one episode and print an hour-by-hour trace
     experiments      run all evaluation experiments, write results/ and figures/
-    gui              open the Tkinter dashboard                             (Phase 5)
+    gui              open the Tkinter dashboard
     build-report     convert REPORT.md to report.pdf                        (Phase 6)
 
 Run from the project root, e.g.:  python main.py generate-tables
@@ -89,6 +89,22 @@ def cmd_experiments(_args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_gui(_args: argparse.Namespace) -> int:
+    """Open the dashboard window; explain what to do when it cannot be opened."""
+    try:
+        import gui  # imported here because some Python installs come without tkinter
+    except ImportError:
+        print("Tkinter is missing. On Linux run: sudo apt install python3-tk\n"
+              "On Windows re-run the Python installer and tick 'tcl/tk and IDLE'.")
+        return 1
+    try:
+        gui.run()
+    except FileNotFoundError as error:
+        print(f"{error.filename} not found. Run: python main.py generate-tables")
+        return 1
+    return 0
+
+
 def cmd_not_ready(phase: int) -> int:
     """Placeholder for subcommands that later phases implement."""
     print(f"This command is implemented in Phase {phase}.")
@@ -113,7 +129,10 @@ def build_parser() -> argparse.ArgumentParser:
     exp = sub.add_parser("experiments", help="run all experiments, write results/ and figures/")
     exp.set_defaults(func=cmd_experiments)
 
-    for name, phase in (("gui", 5), ("build-report", 6)):
+    gui_parser = sub.add_parser("gui", help="open the dashboard window")
+    gui_parser.set_defaults(func=cmd_gui)
+
+    for name, phase in (("build-report", 6),):
         stub = sub.add_parser(name, help=f"(Phase {phase})")
         stub.set_defaults(func=lambda _args, p=phase: cmd_not_ready(p))
     return parser
